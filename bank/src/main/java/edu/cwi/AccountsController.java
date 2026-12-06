@@ -23,9 +23,12 @@ public class AccountsController {
             model.put("title", "My Account");
             model.put("userName", demoAccount.username());
             model.put("accounts", List.of());
+            model.put("customers", List.of());
+            model.put("demoCustomers", List.of());
             model.put("account", null);
             model.put("transactions", List.of());
             model.put("demoAccount", demoAccount);
+            model.put("isAdmin", false);
             ctx.render("jte/accountPage.jte", model);
             return;
         }
@@ -40,15 +43,27 @@ public class AccountsController {
             }
 
             AccountMapper accountMapper = session.getMapper(AccountMapper.class);
-            List<Account> accounts = accountMapper.getByUserId(user.getId());
+            boolean isAdmin = AppRole.ADMIN.name().equalsIgnoreCase(user.getRole());
+            List<Account> accounts = isAdmin
+                ? accountMapper.getCustomerAccounts()
+                : accountMapper.getByUserId(user.getId());
+            List<User> customers = isAdmin
+                ? userMapper.getCustomers()
+                : List.of();
+            List<UserAccount> demoCustomers = isAdmin
+                ? AuthController.getDemoCustomers()
+                : List.of();
 
             Map<String, Object> model = new HashMap<>();
-            model.put("title", "My Accounts");
+            model.put("title", isAdmin ? "Customer Accounts" : "My Accounts");
             model.put("userName", displayName(user));
             model.put("accounts", accounts);
+            model.put("customers", customers);
+            model.put("demoCustomers", demoCustomers);
             model.put("account", null);
             model.put("transactions", List.of());
             model.put("demoAccount", null);
+            model.put("isAdmin", isAdmin);
             ctx.render("jte/accountPage.jte", model);
         }
     }
@@ -71,9 +86,12 @@ public class AccountsController {
             model.put("title", "Account Details");
             model.put("userName", demoAccount.username());
             model.put("accounts", List.of());
+            model.put("customers", List.of());
+            model.put("demoCustomers", List.of());
             model.put("account", null);
             model.put("transactions", List.of());
             model.put("demoAccount", demoAccount);
+            model.put("isAdmin", false);
             ctx.render("jte/accountPage.jte", model);
             return;
         }
@@ -97,7 +115,8 @@ public class AccountsController {
 
             AccountMapper accountMapper = session.getMapper(AccountMapper.class);
             Account account = accountMapper.getById(accountId);
-            if (account == null || account.getUserId() != user.getId()) {
+            boolean isAdmin = AppRole.ADMIN.name().equalsIgnoreCase(user.getRole());
+            if (account == null || (!isAdmin && account.getUserId() != user.getId())) {
                 ctx.status(404).result("Account not found");
                 return;
             }
@@ -109,9 +128,12 @@ public class AccountsController {
             model.put("title", "Account Details");
             model.put("userName", displayName(user));
             model.put("accounts", List.of());
+            model.put("customers", List.of());
+            model.put("demoCustomers", List.of());
             model.put("account", account);
             model.put("transactions", transactions);
             model.put("demoAccount", null);
+            model.put("isAdmin", isAdmin);
             ctx.render("jte/accountPage.jte", model);
         }
     }

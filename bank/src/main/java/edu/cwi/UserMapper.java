@@ -7,6 +7,9 @@ public interface UserMapper {
     @Select("SELECT user_id as id, username, '' as password, email, first_name, last_name, role FROM users")
     List<User> getAllUsers();
 
+    @Select("SELECT user_id as id, username, '' as password, email, first_name, last_name, role FROM users WHERE UPPER(role) = 'CUSTOMER' ORDER BY last_name, first_name")
+    List<User> getCustomers();
+
     @Select("SELECT user_id as id, username, password, email, first_name, last_name, role FROM users WHERE user_id = #{id}") 
     User getById(int id);
 

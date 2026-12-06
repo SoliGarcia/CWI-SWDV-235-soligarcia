@@ -2,6 +2,7 @@ package edu.cwi;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,6 +24,13 @@ public class AuthController {
             return Optional.empty();
         }
         return Optional.ofNullable(userMap.get(username));
+    }
+
+    public static List<UserAccount> getDemoCustomers() {
+        return userMap.values().stream()
+            .filter(account -> account.role() == AppRole.CUSTOMER)
+            .sorted((first, second) -> first.loginUsername().compareTo(second.loginUsername()))
+            .toList();
     }
 
     public static synchronized Optional<UserAccount> addDemoDeposit(

@@ -14,6 +14,9 @@ public interface AccountMapper {
 
     @Select(" SELECT account_id, user_id, account_type, balance FROM accounts ") List<Account> getAll();
 
+    @Select("SELECT a.account_id, a.user_id, a.account_type, a.balance FROM accounts a JOIN users u ON a.user_id = u.user_id WHERE UPPER(u.role) = 'CUSTOMER'")
+    List<Account> getCustomerAccounts();
+
     @Select("SELECT account_id, user_id, account_type, balance FROM accounts WHERE account_id = #{accountId}") Account getById(int accountId);
 
     @Select("SELECT account_id, user_id, account_type, balance FROM accounts WHERE user_id = #{userId}") List<Account> getByUserId(int userId);
